@@ -1,7 +1,7 @@
 """Gera o mapa do escritorio diga-nos (WorkAdventure). Precisa de Pillow e de logo-diga-nos.png."""
 import json,os
 from PIL import Image, ImageDraw, ImageFont
-VERSAO="v12"
+VERSAO="v13"
 T,W,H,S=32,39,40,4                      # S = desenho em 4x, reduzido no fim
 # paleta da logo
 NAVY,SKY="#10233F","#8CCBF5"
@@ -71,13 +71,9 @@ def parquet(a,b,c):
         d.l([(x,0),(x,64)],c,.8)
     return d
 def ladrilho():
-    "ladrilho hidraulico de cozinha"
-    d=xadrez(CREME,"#EBC79F")
-    for x in (0,32):
-        for y in (0,32):
-            d.r(x,y,32,.8,"#D9B78E").r(x,y,.8,32,"#D9B78E")
-            c=TERRA if (x+y)%64 else AZUL
-            d.p([(x+16,y+11),(x+21,y+16),(x+16,y+21),(x+11,y+16)],c)
+    "xadrez liso da cozinha"
+    d=D(64,64).r(0,0,64,64,CREME).r(32,0,32,32,"#EBC79F").r(0,32,32,32,"#EBC79F")
+    for k in (0,32): d.r(k,0,.8,64,"#D9B78E").r(0,k,64,.8,"#D9B78E")
     return d
 def liso(a,b):
     d=D(64,64).r(0,0,64,64,a)
