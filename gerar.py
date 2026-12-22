@@ -107,14 +107,13 @@ for col,sign,nome,tap in ((0,"leo","sala-leo","tapete_vinho"),(2,"samuel","sala-
     F(x+4,y+4,"cadeira");F(x+6,y+4,"cadeira")
     for dy in (0,1,2): F(x,y+dy,"estante");F(x+10,y+dy,"estante")
     F(x,y+6,"sofa_e");F(x+1,y+6,"sofa_d");F(x+10,y+5,"abajur");F(x,y+7,"planta");F(x+10,y+7,"flores")
-    area(nome,x,y,11,8)
 # planejamento
 x,y,wy=room(1,0,"areia","plan")
 wallitems(x,wy,((0,"lousa"),(1,"lousa"),(2,"lousa"),(8,"lousa"),(9,"lousa"),(10,"tv")))
 fill(rug,x+2,y+1,7,6,"tapete_creme")
 for i in range(4,7): F(x+i,y+3,"mesa_pc" if i==5 else "mesa");F(x+i,y+4,"mesa_cafe" if i==5 else "mesa");F(x+i,y+2,"cadeira");F(x+i,y+5,"cadeira")
 for dx,dy,n in ((0,0,"estante"),(1,0,"estante"),(10,0,"planta"),(0,7,"flores"),(10,7,"planta")): F(x+dx,y+dy,n)
-area("planejamento",x+2,y+1,7,6)
+area("planejamento",x,y,11,8)
 # trabalho: 4 mesas com 3 cadeiras
 x,y,wy=room(0,1,"madeira","trab",("baixo","dir"))
 wallitems(x,wy,((0,"janela"),(1,"janela"),(2,"quadro_arte"),(8,"lousa"),(9,"janela"),(10,"janela")))
