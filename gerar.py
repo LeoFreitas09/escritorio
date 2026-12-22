@@ -61,6 +61,14 @@ d=new("fogao",True,b);R(d,"#22252c",(2,3,29,12));d.ellipse((5,4,13,11),outline="
 d=new("microondas",True,b);R(d,"#2b2e36",(3,0,28,13),None,2);R(d,"#6fc0e8",(5,2,20,11))
 d=new("geladeira",True);R(d,"#e8ebf0",(3,0,28,31),"#8f99a8",3);d.line((4,12,27,12),fill="#8f99a8");d.line((8,4,8,9),fill="#555",width=2);d.line((8,16,8,24),fill="#555",width=2)
 d=new("mesa_prato",True,m);d.ellipse((5,6,21,22),fill="#f5f2ea",outline="#bbb");d.ellipse((9,10,17,18),fill="#e0903f");R(d,"#c9ced6",(24,7,26,24))
+d=new("tapete_royal");R(d,"#5578d6",(0,0,31,31))
+d.polygon([(16,9),(23,16),(16,23),(9,16)],outline="#c9d4f2")
+def cinza(orig,nome):
+    im=tiles[ID[orig]-1].copy()
+    troca={(164,80,90,255):(92,98,112,255),(115,54,64,255):(62,67,79,255),(139,64,74,255):(76,82,95,255)}
+    im.putdata([troca.get(p,p) for p in im.getdata()])
+    new(nome,False,im)
+cinza("sofa_e","sofa_cinza_e");cinza("sofa_d","sofa_cinza_d")
 # placas e logo
 font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",17)
 def fit(sd,text,size,width):
@@ -112,18 +120,19 @@ def room(x,y,width,piso,sign,door,sx=4,sy=0,h=10):
         put(walls,px,py,None);put(floor,px,py,piso)
     return x+1,y+1,y
 def wallitems(x,wy,items):
-    for dx,n in items: put(walls,x+dx,wy,n)
+    for dx,n in items:
+        if walls[wy*W+x+dx]: put(walls,x+dx,wy,n)
 F=lambda x,y,n: put(furn,x,y,n)
-# cima: Leonardo, reuniao, Samuel
-for ox,sign,tap in ((0,"samuel","tapete_marinho"),(26,"leo","tapete_vinho")):
-    x,y,wy=room(ox,0,13,"madeira_escura",sign,("baixo",5))
+# salas principais (embaixo): Samuel, reuniao, Leonardo
+for ox,sign,tap in ((0,"samuel","tapete_marinho"),(26,"leo","tapete_royal")):
+    x,y,wy=room(ox,30,13,"madeira_escura",sign,("cima",2))
     wallitems(x,wy,((0,"janela"),(1,"janela"),(2,"quadro_arte"),(8,"quadro_arte"),(9,"janela"),(10,"janela")))
     fill(rug,x+2,y+1,7,6,tap)
     F(x+4,y+2,"mesa");F(x+5,y+2,"mesa_pc");F(x+6,y+2,"mesa_cafe");F(x+5,y+1,"poltrona")
     F(x+4,y+4,"cadeira");F(x+6,y+4,"cadeira")
     for dy in (0,1,2): F(x,y+dy,"estante");F(x+10,y+dy,"estante")
-    F(x,y+6,"sofa_e");F(x+1,y+6,"sofa_d");F(x+10,y+5,"abajur");F(x,y+7,"planta");F(x+10,y+7,"flores")
-x,y,wy=room(12,0,15,"azul","reuniao",("baixo",6),sx=5)
+    F(x,y+6,"sofa_cinza_e" if sign=="leo" else "sofa_e");F(x+1,y+6,"sofa_cinza_d" if sign=="leo" else "sofa_d");F(x+10,y+5,"abajur");F(x,y+7,"planta");F(x+10,y+7,"planta" if sign=="leo" else "flores")
+x,y,wy=room(12,30,15,"azul","reuniao",("cima",2),sx=5)
 wallitems(x,wy,((0,"janela"),(1,"janela"),(2,"lousa"),(3,"lousa"),(9,"tv"),(10,"tv"),(11,"janela"),(12,"janela")))
 fill(rug,x+2,y+1,9,6,"tapete_marinho")
 for i in range(4,9):
@@ -153,7 +162,7 @@ for j,row in enumerate(logo):
 for px,py,n in ((13,26,"planta"),(25,26,"planta"),(14,25,"sofa_e"),(15,25,"sofa_m"),(16,25,"sofa_d"),(22,25,"sofa_e"),(23,25,"sofa_m"),(24,25,"sofa_d")): F(px,py,n)
 fill(start,18,24,3,2,"entrada")
 # baixo: descanso, cozinha, estacoes de vendas
-x,y,wy=room(0,30,13,"lilas","desc",("cima",2))
+x,y,wy=room(0,0,13,"lilas","desc",("baixo",2))
 wallitems(x,wy,((0,"janela"),(9,"tv"),(10,"janela")))
 fill(rug,x+2,y+2,7,4,"tapete_creme")
 for dy in (1,6):
@@ -162,50 +171,21 @@ for dy in (1,6):
     F(x+7,y+dy,"sofa_d")
 F(x+5,y+3,"mesa_cafe")
 for dx,dy,n in ((10,0,"planta"),(0,7,"abajur"),(10,7,"planta"),(0,3,"estante"),(0,4,"estante")): F(x+dx,y+dy,n)
-x,y,wy=room(12,30,15,"areia","coz",("cima",2),sx=5)
+x,y,wy=room(12,0,15,"areia","coz",("baixo",2),sx=5)
 wallitems(x,wy,((10,"janela"),(11,"janela")))
 for i,n in enumerate(("geladeira","bancada","pia","bancada","fogao","bancada","microondas","cafeteira","agua")): F(x+4+i,y,n)
 for i in range(4,9): F(x+i,y+4,"mesa_prato");F(x+i,y+3,"cadeira");F(x+i,y+5,"cadeira")
 F(x,y+7,"planta");F(x+12,y+7,"flores")
 for n,ox,sign in ((1,26,"v1"),(2,32,"v2")):
-    x,y,wy=room(ox,30,7,"verde",sign,("cima",2),sx=1,sy=9)
+    x,y,wy=room(ox,0,7,"verde",sign,("baixo",2),sx=1)
     F(x+1,y+5,"mesa");F(x+2,y+5,"mesa_pc");F(x+3,y+5,"mesa");F(x+2,y+6,"poltrona");F(x,y,"planta");F(x+4,y+5,"abajur")
     area(f"estacao-de-vendas-{n}",x,y,5,8,"silent","bool",True)
 # corredores
 for px,py in ((1,10),(37,10),(1,29),(37,29)): F(px,py,"planta")
-# tema da sala do Leonardo: azul bebe com detalhes em verde (ox=26, linhas 0..9)
-def hx(c): return tuple(int(c[i:i+2],16) for i in (1,3,5))+(255,)
-troca={hx(a):hx(b) for a,b in (
- ("#454b61","#a9d3ee"),("#343a4d","#8cbcdc"),("#636b85","#cfe9fa"),   # paredes
- ("#2f6f73","#4f9d6a"),("#1d4a4d","#35744b"),("#3f8f94","#72bd88"),   # cadeiras
- ("#a4505a","#63ab7a"),("#733640","#3f7d55"),("#8b404a","#4f9268"),("#b9616b","#86c79a"),  # sofa
- ("#d9b44a","#5cab74"),("#2b2b33","#35744b"),   # molduras, placa e poltrona
- ("#8e3f52","#7cbf8e"),("#e0b96a","#eaf7ee"),   # tapete
- ("#9c6b45","#cbe7f8"),("#83562f","#b4d9f0"))}   # piso
-novos={}
-def tema(g):
-    if not g: return 0
-    if g not in novos:
-        im=tiles[g-1].copy()
-        im.putdata([troca.get(p,p) for p in im.getdata()])
-        if im.tobytes()==tiles[g-1].tobytes(): novos[g]=g
-        else:
-            tiles.append(im);novos[g]=len(tiles)
-            if g in SOLID: SOLID.add(len(tiles))
-    return novos[g]
-for L in (floor,rug,walls,furn):
-    for y in range(10):
-        for x in range(26,39): L[y*W+x]=tema(L[y*W+x])
-# faixa livre no topo para a barra de icones do app nao cobrir as salas
-M=6
-d=new("fora",True);R(d,"#1b2a41",(0,0,31,31))
-for L,v in ((floor,ID["fora"]),(rug,0),(walls,ID["fora"]),(furn,0),(start,0)): L[0:0]=[v]*(W*M)
-H+=M
-for a in areas: a["y"]+=M*T
 cols=16
 ts=Image.new("RGBA",(cols*T,((len(tiles)+cols-1)//cols)*T),(0,0,0,0))
 for i,t in enumerate(tiles): ts.paste(t,((i%cols)*T,(i//cols)*T))
-TS="escritorio-tiles-v7.png";ts.save(TS)
+TS="escritorio-tiles-v8.png";ts.save(TS)
 def tl(i,n,data): return {"id":i,"name":n,"type":"tilelayer","data":data,"width":W,"height":H,"x":0,"y":0,"opacity":1,"visible":True}
 layers=[floor,rug,walls,furn,start]
 m={"type":"map","version":"1.10","tiledversion":"1.11.0","orientation":"orthogonal","renderorder":"right-down","infinite":False,
@@ -216,7 +196,7 @@ m={"type":"map","version":"1.10","tiledversion":"1.11.0","orientation":"orthogon
    "tiles":[{"id":i-1,"properties":[{"name":"collides","type":"bool","value":True}]} for i in sorted(SOLID)]}],
  "layers":[tl(i+1,n,L) for i,(n,L) in enumerate(zip(("floor","rugs","walls","furniture","start"),layers))]+
    [{"id":6,"name":"floorLayer","type":"objectgroup","draworder":"topdown","objects":areas,"x":0,"y":0,"opacity":1,"visible":True}]}
-json.dump(m,open("escritorio-v7.tmj","w"));json.dump(m,open("escritorio.tmj","w"))
+json.dump(m,open("escritorio-v8.tmj","w"));json.dump(m,open("escritorio.tmj","w"))
 img=Image.new("RGBA",(W*T,H*T))
 for L in layers:
     for k,g in enumerate(L):
