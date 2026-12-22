@@ -128,8 +128,8 @@ for ox,sign,tap in ((0,"samuel","tapete_marinho"),(26,"leo","tapete_royal")):
     x,y,wy=room(ox,30,13,"madeira_escura",sign,("cima",2))
     wallitems(x,wy,((0,"janela"),(1,"janela"),(2,"quadro_arte"),(8,"quadro_arte"),(9,"janela"),(10,"janela")))
     fill(rug,x+2,y+1,7,6,tap)
-    F(x+4,y+2,"mesa");F(x+5,y+2,"mesa_pc");F(x+6,y+2,"mesa_cafe");F(x+5,y+1,"poltrona")
-    F(x+4,y+4,"cadeira");F(x+6,y+4,"cadeira")
+    F(x+4,y+5,"mesa");F(x+5,y+5,"mesa_pc");F(x+6,y+5,"mesa_cafe");F(x+5,y+6,"poltrona")
+    F(x+4,y+3,"cadeira");F(x+6,y+3,"cadeira")
     for dy in (0,1,2): F(x,y+dy,"estante");F(x+10,y+dy,"estante")
     F(x,y+6,"sofa_cinza_e" if sign=="leo" else "sofa_e");F(x+1,y+6,"sofa_cinza_d" if sign=="leo" else "sofa_d");F(x+10,y+5,"abajur");F(x,y+7,"planta");F(x+10,y+7,"planta" if sign=="leo" else "flores")
 x,y,wy=room(12,30,15,"azul","reuniao",("cima",2),sx=5)
@@ -178,7 +178,7 @@ for i in range(4,9): F(x+i,y+4,"mesa_prato");F(x+i,y+3,"cadeira");F(x+i,y+5,"cad
 F(x,y+7,"planta");F(x+12,y+7,"flores")
 for n,ox,sign in ((1,26,"v1"),(2,32,"v2")):
     x,y,wy=room(ox,0,7,"verde",sign,("baixo",2),sx=1)
-    F(x+1,y+5,"mesa");F(x+2,y+5,"mesa_pc");F(x+3,y+5,"mesa");F(x+2,y+6,"poltrona");F(x,y,"planta");F(x+4,y+5,"abajur")
+    F(x+1,y+2,"mesa");F(x+2,y+2,"mesa_pc");F(x+3,y+2,"mesa");F(x+2,y+1,"poltrona");F(x,y,"planta");F(x+4,y+2,"abajur")
     area(f"estacao-de-vendas-{n}",x,y,5,8,"silent","bool",True)
 # corredores
 for px,py in ((1,10),(37,10),(1,29),(37,29)): F(px,py,"planta")
@@ -196,7 +196,7 @@ m={"type":"map","version":"1.10","tiledversion":"1.11.0","orientation":"orthogon
    "tiles":[{"id":i-1,"properties":[{"name":"collides","type":"bool","value":True}]} for i in sorted(SOLID)]}],
  "layers":[tl(i+1,n,L) for i,(n,L) in enumerate(zip(("floor","rugs","walls","furniture","start"),layers))]+
    [{"id":6,"name":"floorLayer","type":"objectgroup","draworder":"topdown","objects":areas,"x":0,"y":0,"opacity":1,"visible":True}]}
-json.dump(m,open("escritorio-v8.tmj","w"));json.dump(m,open("escritorio.tmj","w"))
+json.dump(m,open("escritorio-v9.tmj","w"));json.dump(m,open("escritorio.tmj","w"))
 img=Image.new("RGBA",(W*T,H*T))
 for L in layers:
     for k,g in enumerate(L):
