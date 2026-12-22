@@ -196,10 +196,16 @@ def tema(g):
 for L in (floor,rug,walls,furn):
     for y in range(10):
         for x in range(26,39): L[y*W+x]=tema(L[y*W+x])
+# faixa livre no topo para a barra de icones do app nao cobrir as salas
+M=6
+d=new("fora",True);R(d,"#1b2a41",(0,0,31,31))
+for L,v in ((floor,ID["fora"]),(rug,0),(walls,ID["fora"]),(furn,0),(start,0)): L[0:0]=[v]*(W*M)
+H+=M
+for a in areas: a["y"]+=M*T
 cols=16
 ts=Image.new("RGBA",(cols*T,((len(tiles)+cols-1)//cols)*T),(0,0,0,0))
 for i,t in enumerate(tiles): ts.paste(t,((i%cols)*T,(i//cols)*T))
-TS="escritorio-tiles-v6.png";ts.save(TS)
+TS="escritorio-tiles-v7.png";ts.save(TS)
 def tl(i,n,data): return {"id":i,"name":n,"type":"tilelayer","data":data,"width":W,"height":H,"x":0,"y":0,"opacity":1,"visible":True}
 layers=[floor,rug,walls,furn,start]
 m={"type":"map","version":"1.10","tiledversion":"1.11.0","orientation":"orthogonal","renderorder":"right-down","infinite":False,
@@ -210,7 +216,7 @@ m={"type":"map","version":"1.10","tiledversion":"1.11.0","orientation":"orthogon
    "tiles":[{"id":i-1,"properties":[{"name":"collides","type":"bool","value":True}]} for i in sorted(SOLID)]}],
  "layers":[tl(i+1,n,L) for i,(n,L) in enumerate(zip(("floor","rugs","walls","furniture","start"),layers))]+
    [{"id":6,"name":"floorLayer","type":"objectgroup","draworder":"topdown","objects":areas,"x":0,"y":0,"opacity":1,"visible":True}]}
-json.dump(m,open("escritorio-v6.tmj","w"));json.dump(m,open("escritorio.tmj","w"))
+json.dump(m,open("escritorio-v7.tmj","w"));json.dump(m,open("escritorio.tmj","w"))
 img=Image.new("RGBA",(W*T,H*T))
 for L in layers:
     for k,g in enumerate(L):
@@ -225,8 +231,3 @@ while st:
 print("inalcancaveis:",[(k%W,k//W) for k in range(W*H) if free(k) and k not in seen])
 print("cadeiras sem acesso:",sum(1 for k in range(W*H) if furn[k] in (ID["cadeira"],ID["poltrona"]) and k not in seen))
 
-# nenhuma area de chamada perto da porta do trabalho (parede x=12, linhas 19-20)
-for a in areas:
-    if a["name"].startswith("mesa-"):
-        ax,ay,aw,ah=(a[k]//T for k in ("x","y","width","height"))
-        print(a["name"],"x",ax,ax+aw-1,"y",ay,ay+ah-1,"folga da porta:",max(ay-20,19-(ay+ah-1))-1)
