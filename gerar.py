@@ -1,6 +1,6 @@
 import json
 from PIL import Image, ImageDraw, ImageFont
-T,W,H=32,39,36
+T,W,H=32,39,40
 tiles=[];ID={};SOLID=set()
 def new(name,solid=False,base=None):
     im=Image.new("RGBA",(T,T),(0,0,0,0)) if base is None else base.copy()
@@ -105,14 +105,14 @@ areas=[]
 def area(name,x,y,w,h,prop="jitsiRoom",typ="string",val=None):
     areas.append({"id":len(areas)+1,"name":name,"type":"area","x":x*T,"y":y*T,"width":w*T,"height":h*T,"rotation":0,"visible":True,
       "properties":[{"name":prop,"type":typ,"value":val if val is not None else name}]})
-def room(x,y,width,piso,sign,door,sx=4,sy=0):
+def room(x,y,width,piso,sign,door,sx=4,sy=0,h=10):
     """uma unica porta: ("baixo"|"cima", dx) ou ("esq"|"dir", dy)"""
-    fill(floor,x+1,y+1,width-2,8,piso)
-    fill(walls,x,y,width,1,"parede");fill(walls,x,y+9,width,1,"parede");fill(walls,x,y,1,10,"parede");fill(walls,x+width-1,y,1,10,"parede")
+    fill(floor,x+1,y+1,width-2,h-2,piso)
+    fill(walls,x,y,width,1,"parede");fill(walls,x,y+h-1,width,1,"parede");fill(walls,x,y,1,h,"parede");fill(walls,x+width-1,y,1,h,"parede")
     for i,n in enumerate(signs[sign]): put(walls,x+sx+i,y+sy,n)
     side,p=door
     for k in (0,1):
-        px,py={"baixo":(x+p+k,y+9),"cima":(x+p+k,y),"esq":(x,y+p+k),"dir":(x+width-1,y+p+k)}[side]
+        px,py={"baixo":(x+p+k,y+h-1),"cima":(x+p+k,y),"esq":(x,y+p+k),"dir":(x+width-1,y+p+k)}[side]
         put(walls,px,py,None);put(floor,px,py,piso)
     return x+1,y+1,y
 def wallitems(x,wy,items):
@@ -136,28 +136,28 @@ F(x+3,y+3,"cadeira");F(x+9,y+4,"cadeira")
 for dx,dy,n in ((0,0,"planta"),(12,0,"planta"),(0,7,"flores"),(12,7,"flores")): F(x+dx,y+dy,n)
 area("sala-de-reuniao",x,y,13,8)
 # meio: trabalho, hall, planejamento
-x,y,wy=room(0,13,13,"madeira","trab",("dir",4))
+x,y,wy=room(0,13,13,"madeira","trab",("dir",6),h=14)
 wallitems(x,wy,((0,"janela"),(1,"janela"),(2,"quadro_arte"),(8,"lousa"),(9,"janela"),(10,"janela")))
-for n,(tx,ty) in enumerate(((1,1),(7,1),(1,5),(7,5)),1):
+for n,(tx,ty) in enumerate(((1,1),(8,1),(1,10),(8,10)),1):
     F(x+tx,y+ty,"mesa_pc");F(x+tx+1,y+ty,"mesa_pc")
     F(x+tx,y+ty-1,"cadeira");F(x+tx,y+ty+1,"cadeira");F(x+tx+1,y+ty+1,"cadeira")
-    area(f"mesa-{n}",x+tx-1,y+ty-1,4,3)
-F(x+4,y,"cafeteira");F(x+4,y+7,"planta")
-x,y,wy=room(26,13,13,"areia","plan",("esq",4))
+    area(f"mesa-{n}",x+tx-1,y+ty-1,4,3);fill(rug,x+tx-1,y+ty-1,4,3,"tapete_creme")
+F(x+5,y,"cafeteira");F(x+5,y+11,"planta")
+x,y,wy=room(26,13,13,"areia","plan",("esq",6),h=14)
 wallitems(x,wy,((0,"lousa"),(1,"lousa"),(2,"lousa"),(8,"lousa"),(9,"lousa"),(10,"tv")))
-fill(rug,x+2,y+1,7,6,"tapete_creme")
-for i in range(4,7): F(x+i,y+3,"mesa_pc" if i==5 else "mesa");F(x+i,y+4,"mesa_cafe" if i==5 else "mesa");F(x+i,y+2,"cadeira");F(x+i,y+5,"cadeira")
-for dx,dy,n in ((0,0,"estante"),(1,0,"estante"),(10,0,"planta"),(10,7,"planta"),(0,7,"flores")): F(x+dx,y+dy,n)
-area("planejamento",x,y,11,8)
+fill(rug,x+2,y+3,7,6,"tapete_creme")
+for i in range(4,7): F(x+i,y+5,"mesa_pc" if i==5 else "mesa");F(x+i,y+6,"mesa_cafe" if i==5 else "mesa");F(x+i,y+4,"cadeira");F(x+i,y+7,"cadeira")
+for dx,dy,n in ((0,0,"estante"),(1,0,"estante"),(10,0,"planta"),(10,11,"planta"),(0,11,"flores")): F(x+dx,y+dy,n)
+area("planejamento",x,y,11,12)
 # hall da empresa (x 13..25)
 for j,row in enumerate(painel):
     for i,n in enumerate(row): put(walls,15+i,14+j,n)
 for j,row in enumerate(logo):
-    for i,n in enumerate(row): put(rug,16+i,17+j,n)
-for px,py,n in ((13,22,"planta"),(25,22,"planta"),(14,21,"sofa_e"),(15,21,"sofa_m"),(16,21,"sofa_d"),(22,21,"sofa_e"),(23,21,"sofa_m"),(24,21,"sofa_d")): F(px,py,n)
-fill(start,18,21,3,2,"entrada")
+    for i,n in enumerate(row): put(rug,16+i,19+j,n)
+for px,py,n in ((13,26,"planta"),(25,26,"planta"),(14,25,"sofa_e"),(15,25,"sofa_m"),(16,25,"sofa_d"),(22,25,"sofa_e"),(23,25,"sofa_m"),(24,25,"sofa_d")): F(px,py,n)
+fill(start,18,24,3,2,"entrada")
 # baixo: descanso, cozinha, estacoes de vendas
-x,y,wy=room(0,26,13,"lilas","desc",("cima",2))
+x,y,wy=room(0,30,13,"lilas","desc",("cima",2))
 wallitems(x,wy,((0,"janela"),(9,"tv"),(10,"janela")))
 fill(rug,x+2,y+2,7,4,"tapete_creme")
 for dy in (1,6):
@@ -166,17 +166,17 @@ for dy in (1,6):
     F(x+7,y+dy,"sofa_d")
 F(x+5,y+3,"mesa_cafe")
 for dx,dy,n in ((10,0,"planta"),(0,7,"abajur"),(10,7,"planta"),(0,3,"estante"),(0,4,"estante")): F(x+dx,y+dy,n)
-x,y,wy=room(12,26,15,"areia","coz",("cima",2),sx=5)
+x,y,wy=room(12,30,15,"areia","coz",("cima",2),sx=5)
 wallitems(x,wy,((10,"janela"),(11,"janela")))
 for i,n in enumerate(("geladeira","bancada","pia","bancada","fogao","bancada","microondas","cafeteira","agua")): F(x+4+i,y,n)
 for i in range(4,9): F(x+i,y+4,"mesa_prato");F(x+i,y+3,"cadeira");F(x+i,y+5,"cadeira")
 F(x,y+7,"planta");F(x+12,y+7,"flores")
 for n,ox,sign in ((1,26,"v1"),(2,32,"v2")):
-    x,y,wy=room(ox,26,7,"verde",sign,("cima",2),sx=1,sy=9)
+    x,y,wy=room(ox,30,7,"verde",sign,("cima",2),sx=1,sy=9)
     F(x+1,y+5,"mesa");F(x+2,y+5,"mesa_pc");F(x+3,y+5,"mesa");F(x+2,y+6,"poltrona");F(x,y,"planta");F(x+4,y+5,"abajur")
     area(f"estacao-de-vendas-{n}",x,y,5,8,"silent","bool",True)
 # corredores
-for px,py in ((1,10),(37,10),(1,25),(37,25)): F(px,py,"planta")
+for px,py in ((1,10),(37,10),(1,29),(37,29)): F(px,py,"planta")
 def tl(i,n,data): return {"id":i,"name":n,"type":"tilelayer","data":data,"width":W,"height":H,"x":0,"y":0,"opacity":1,"visible":True}
 layers=[floor,rug,walls,furn,start]
 m={"type":"map","version":"1.10","tiledversion":"1.11.0","orientation":"orthogonal","renderorder":"right-down","infinite":False,
@@ -187,7 +187,7 @@ m={"type":"map","version":"1.10","tiledversion":"1.11.0","orientation":"orthogon
    "tiles":[{"id":i-1,"properties":[{"name":"collides","type":"bool","value":True}]} for i in sorted(SOLID)]}],
  "layers":[tl(i+1,n,L) for i,(n,L) in enumerate(zip(("floor","rugs","walls","furniture","start"),layers))]+
    [{"id":6,"name":"floorLayer","type":"objectgroup","draworder":"topdown","objects":areas,"x":0,"y":0,"opacity":1,"visible":True}]}
-json.dump(m,open("escritorio-v4.tmj","w"));json.dump(m,open("escritorio.tmj","w"))
+json.dump(m,open("escritorio-v5.tmj","w"));json.dump(m,open("escritorio.tmj","w"))
 img=Image.new("RGBA",(W*T,H*T))
 for L in layers:
     for k,g in enumerate(L):
@@ -201,3 +201,9 @@ while st:
         if 0<=n<W*H and n not in seen and free(n): seen.add(n);st.append(n)
 print("inalcancaveis:",[(k%W,k//W) for k in range(W*H) if free(k) and k not in seen])
 print("cadeiras sem acesso:",sum(1 for k in range(W*H) if furn[k] in (ID["cadeira"],ID["poltrona"]) and k not in seen))
+
+# nenhuma area de chamada perto da porta do trabalho (parede x=12, linhas 19-20)
+for a in areas:
+    if a["name"].startswith("mesa-"):
+        ax,ay,aw,ah=(a[k]//T for k in ("x","y","width","height"))
+        print(a["name"],"x",ax,ax+aw-1,"y",ay,ay+ah-1,"folga da porta:",max(ay-20,19-(ay+ah-1))-1)
