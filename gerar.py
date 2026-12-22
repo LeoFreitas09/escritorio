@@ -89,10 +89,6 @@ sd.ellipse((2,2,T*7-3,T*3-3),fill="#33507a",outline="#d9b44a",width=4)
 sd.text((T*3.5,T*1.5),"Diga-Nos",font=fit(sd,"Diga-Nos",34,T*5),fill="#fff",anchor="mm")
 logo=sliced("logo",im,False)
 
-cols=16
-ts=Image.new("RGBA",(cols*T,((len(tiles)+cols-1)//cols)*T),(0,0,0,0))
-for i,t in enumerate(tiles): ts.paste(t,((i%cols)*T,(i//cols)*T))
-TS="escritorio-tiles-v4.png";ts.save(TS)
 grid=lambda:[0]*(W*H)
 floor,rug,walls,furn,start=grid(),grid(),grid(),grid(),grid()
 def put(L,x,y,n): L[y*W+x]=ID[n] if n else 0
@@ -119,7 +115,7 @@ def wallitems(x,wy,items):
     for dx,n in items: put(walls,x+dx,wy,n)
 F=lambda x,y,n: put(furn,x,y,n)
 # cima: Leonardo, reuniao, Samuel
-for ox,sign,tap in ((0,"leo","tapete_vinho"),(26,"samuel","tapete_marinho")):
+for ox,sign,tap in ((0,"samuel","tapete_marinho"),(26,"leo","tapete_vinho")):
     x,y,wy=room(ox,0,13,"madeira_escura",sign,("baixo",5))
     wallitems(x,wy,((0,"janela"),(1,"janela"),(2,"quadro_arte"),(8,"quadro_arte"),(9,"janela"),(10,"janela")))
     fill(rug,x+2,y+1,7,6,tap)
@@ -177,6 +173,33 @@ for n,ox,sign in ((1,26,"v1"),(2,32,"v2")):
     area(f"estacao-de-vendas-{n}",x,y,5,8,"silent","bool",True)
 # corredores
 for px,py in ((1,10),(37,10),(1,29),(37,29)): F(px,py,"planta")
+# tema da sala do Leonardo: azul bebe com detalhes em verde (ox=26, linhas 0..9)
+def hx(c): return tuple(int(c[i:i+2],16) for i in (1,3,5))+(255,)
+troca={hx(a):hx(b) for a,b in (
+ ("#454b61","#a9d3ee"),("#343a4d","#8cbcdc"),("#636b85","#cfe9fa"),   # paredes
+ ("#2f6f73","#4f9d6a"),("#1d4a4d","#35744b"),("#3f8f94","#72bd88"),   # cadeiras
+ ("#a4505a","#63ab7a"),("#733640","#3f7d55"),("#8b404a","#4f9268"),("#b9616b","#86c79a"),  # sofa
+ ("#d9b44a","#5cab74"),("#2b2b33","#35744b"),   # molduras, placa e poltrona
+ ("#8e3f52","#7cbf8e"),("#e0b96a","#eaf7ee"),   # tapete
+ ("#9c6b45","#cbe7f8"),("#83562f","#b4d9f0"))}   # piso
+novos={}
+def tema(g):
+    if not g: return 0
+    if g not in novos:
+        im=tiles[g-1].copy()
+        im.putdata([troca.get(p,p) for p in im.getdata()])
+        if im.tobytes()==tiles[g-1].tobytes(): novos[g]=g
+        else:
+            tiles.append(im);novos[g]=len(tiles)
+            if g in SOLID: SOLID.add(len(tiles))
+    return novos[g]
+for L in (floor,rug,walls,furn):
+    for y in range(10):
+        for x in range(26,39): L[y*W+x]=tema(L[y*W+x])
+cols=16
+ts=Image.new("RGBA",(cols*T,((len(tiles)+cols-1)//cols)*T),(0,0,0,0))
+for i,t in enumerate(tiles): ts.paste(t,((i%cols)*T,(i//cols)*T))
+TS="escritorio-tiles-v6.png";ts.save(TS)
 def tl(i,n,data): return {"id":i,"name":n,"type":"tilelayer","data":data,"width":W,"height":H,"x":0,"y":0,"opacity":1,"visible":True}
 layers=[floor,rug,walls,furn,start]
 m={"type":"map","version":"1.10","tiledversion":"1.11.0","orientation":"orthogonal","renderorder":"right-down","infinite":False,
@@ -187,7 +210,7 @@ m={"type":"map","version":"1.10","tiledversion":"1.11.0","orientation":"orthogon
    "tiles":[{"id":i-1,"properties":[{"name":"collides","type":"bool","value":True}]} for i in sorted(SOLID)]}],
  "layers":[tl(i+1,n,L) for i,(n,L) in enumerate(zip(("floor","rugs","walls","furniture","start"),layers))]+
    [{"id":6,"name":"floorLayer","type":"objectgroup","draworder":"topdown","objects":areas,"x":0,"y":0,"opacity":1,"visible":True}]}
-json.dump(m,open("escritorio-v5.tmj","w"));json.dump(m,open("escritorio.tmj","w"))
+json.dump(m,open("escritorio-v6.tmj","w"));json.dump(m,open("escritorio.tmj","w"))
 img=Image.new("RGBA",(W*T,H*T))
 for L in layers:
     for k,g in enumerate(L):
