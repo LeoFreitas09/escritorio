@@ -91,7 +91,13 @@ for key,text,n in (("leo","LEONARDO FREITAS",5),("samuel","SAMUEL",5),("plan","P
 im=Image.new("RGBA",(T*9,T*2),(0,0,0,0));sd=ImageDraw.Draw(im)
 sd.rounded_rectangle((0,0,T*9-1,T*2-1),10,fill="#1f2433",outline="#d9b44a",width=4)
 sd.text((T*9/2,T),"Diga-Nos",font=fit(sd,"Diga-Nos",46,T*8),fill="#f2c94c",anchor="mm")
-painel=sliced("painel",im,True)
+painel=sliced("painel",im,False)
+for key in ("v1","v2"):
+    im=Image.new("RGBA",(T*3,T),(0,0,0,0));sd=ImageDraw.Draw(im)
+    sd.rounded_rectangle((1,1,T*3-2,31),5,fill="#1f2433",outline="#d9b44a",width=2)
+    sd.text((T*1.5,10),"ESTAÇÃO",font=font.font_variant(size=13),fill="#fff",anchor="mm")
+    sd.text((T*1.5,23),"DE VENDAS",font=font.font_variant(size=12),fill="#fff",anchor="mm")
+    signs[key]=sliced(key+"b",im,True,w)[0]
 im=Image.new("RGBA",(T*7,T*3),(0,0,0,0));sd=ImageDraw.Draw(im)
 sd.ellipse((2,2,T*7-3,T*3-3),fill="#33507a",outline="#d9b44a",width=4)
 sd.text((T*3.5,T*1.5),"Diga-Nos",font=fit(sd,"Diga-Nos",34,T*5),fill="#fff",anchor="mm")
@@ -162,7 +168,7 @@ for j,row in enumerate(logo):
 for px,py,n in ((13,26,"planta"),(25,26,"planta"),(14,25,"sofa_e"),(15,25,"sofa_m"),(16,25,"sofa_d"),(22,25,"sofa_e"),(23,25,"sofa_m"),(24,25,"sofa_d")): F(px,py,n)
 fill(start,18,24,3,2,"entrada")
 # baixo: descanso, cozinha, estacoes de vendas
-x,y,wy=room(0,0,13,"lilas","desc",("baixo",2))
+x,y,wy=room(0,0,13,"lilas","desc",("baixo",2),sx=5,sy=9)
 wallitems(x,wy,((0,"janela"),(9,"tv"),(10,"janela")))
 fill(rug,x+2,y+2,7,4,"tapete_creme")
 for dy in (1,6):
@@ -171,13 +177,13 @@ for dy in (1,6):
     F(x+7,y+dy,"sofa_d")
 F(x+5,y+3,"mesa_cafe")
 for dx,dy,n in ((10,0,"planta"),(0,7,"abajur"),(10,7,"planta"),(0,3,"estante"),(0,4,"estante")): F(x+dx,y+dy,n)
-x,y,wy=room(12,0,15,"areia","coz",("baixo",2),sx=5)
+x,y,wy=room(12,0,15,"areia","coz",("baixo",2),sx=6,sy=9)
 wallitems(x,wy,((10,"janela"),(11,"janela")))
 for i,n in enumerate(("geladeira","bancada","pia","bancada","fogao","bancada","microondas","cafeteira","agua")): F(x+4+i,y,n)
 for i in range(4,9): F(x+i,y+4,"mesa_prato");F(x+i,y+3,"cadeira");F(x+i,y+5,"cadeira")
 F(x,y+7,"planta");F(x+12,y+7,"flores")
 for n,ox,sign in ((1,26,"v1"),(2,32,"v2")):
-    x,y,wy=room(ox,0,7,"verde",sign,("baixo",2),sx=1)
+    x,y,wy=room(ox,0,7,"verde",sign,("baixo",1),sx=3,sy=9)
     F(x+1,y+2,"mesa");F(x+2,y+2,"mesa_pc");F(x+3,y+2,"mesa");F(x+2,y+1,"poltrona");F(x,y,"planta");F(x+4,y+2,"abajur")
     area(f"estacao-de-vendas-{n}",x,y,5,8,"silent","bool",True)
 # corredores
@@ -185,7 +191,7 @@ for px,py in ((1,10),(37,10),(1,29),(37,29)): F(px,py,"planta")
 cols=16
 ts=Image.new("RGBA",(cols*T,((len(tiles)+cols-1)//cols)*T),(0,0,0,0))
 for i,t in enumerate(tiles): ts.paste(t,((i%cols)*T,(i//cols)*T))
-TS="escritorio-tiles-v8.png";ts.save(TS)
+TS="escritorio-tiles-v10.png";ts.save(TS)
 def tl(i,n,data): return {"id":i,"name":n,"type":"tilelayer","data":data,"width":W,"height":H,"x":0,"y":0,"opacity":1,"visible":True}
 layers=[floor,rug,walls,furn,start]
 m={"type":"map","version":"1.10","tiledversion":"1.11.0","orientation":"orthogonal","renderorder":"right-down","infinite":False,
@@ -196,7 +202,7 @@ m={"type":"map","version":"1.10","tiledversion":"1.11.0","orientation":"orthogon
    "tiles":[{"id":i-1,"properties":[{"name":"collides","type":"bool","value":True}]} for i in sorted(SOLID)]}],
  "layers":[tl(i+1,n,L) for i,(n,L) in enumerate(zip(("floor","rugs","walls","furniture","start"),layers))]+
    [{"id":6,"name":"floorLayer","type":"objectgroup","draworder":"topdown","objects":areas,"x":0,"y":0,"opacity":1,"visible":True}]}
-json.dump(m,open("escritorio-v9.tmj","w"));json.dump(m,open("escritorio.tmj","w"))
+json.dump(m,open("escritorio-v10.tmj","w"));json.dump(m,open("escritorio.tmj","w"))
 img=Image.new("RGBA",(W*T,H*T))
 for L in layers:
     for k,g in enumerate(L):
